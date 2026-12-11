@@ -120,10 +120,11 @@ modules:
       - tests/robotsix_cost_monitor/web/static/shared.test.js
 
   - id: tests-helpers
-    description: Shared test data-builders and LangfuseClient mock factory
+    description: Shared test data-builders, LangfuseClient mock factory, and TestClient construction helpers
     paths:
       - tests/__init__.py
       - tests/robotsix_cost_monitor/helpers.py
+      - tests/robotsix_cost_monitor/conftest.py
 
   - id: docs-site
     description: MkDocs documentation site source files (landing page + API reference)

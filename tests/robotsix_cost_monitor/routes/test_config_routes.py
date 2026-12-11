@@ -19,8 +19,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from robotsix_cost_monitor.app import create_app
 from robotsix_cost_monitor.config import Config
+from tests.robotsix_cost_monitor.conftest import empty_app
 
 AUTH = ("ops", "s3cret")
 
@@ -40,9 +40,7 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
         encoding="utf-8",
     )
     monkeypatch.setenv("ROBOTSIX_CONFIG_FILE", str(cfg_file))
-    client = TestClient(
-        create_app(Config.model_validate(json.loads(cfg_file.read_text())))
-    )
+    client = empty_app(Config.model_validate(json.loads(cfg_file.read_text())))
     # The dashboard is behind HTTP Basic auth whenever it is exposed, so
     # exercise the surface the way it is actually reached.
     client.auth = AUTH

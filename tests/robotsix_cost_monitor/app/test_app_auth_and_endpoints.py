@@ -12,14 +12,12 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
-from robotsix_cost_monitor.app import (
-    create_app,
-)
 from robotsix_cost_monitor.config import Config, Settings, load_config
+from tests.robotsix_cost_monitor.conftest import empty_app
 
 
 def _empty_app() -> TestClient:
-    return TestClient(create_app(Config()))
+    return empty_app()
 
 
 def _auth_app() -> TestClient:
@@ -33,7 +31,7 @@ def _auth_app() -> TestClient:
             )
         ),
     )
-    return TestClient(create_app(cfg))
+    return empty_app(cfg)
 
 
 def test_auth_required_returns_401_without_credentials() -> None:
@@ -71,10 +69,10 @@ def _probe_app(tmp_path: Path, *, with_project: bool) -> TestClient:
             ),
         ),
     )
-    app = create_app(cfg)
+    client = empty_app(cfg)
     if with_project:
-        app.state.service._project_map = {"p": Mock()}
-    return TestClient(app)
+        client.app.state.service._project_map = {"p": Mock()}
+    return client
 
 
 def test_auth_readyz_exempt_and_ready(tmp_path: Path) -> None:
@@ -293,7 +291,7 @@ def test_reconcile_last_served_from_disk(
         )
     )
 
-    app = TestClient(create_app(Config(settings=Settings(data_dir=tmp_path))))
+    app = empty_app(Config(settings=Settings(data_dir=tmp_path)))
 
     r = app.get("/api/reconcile/last")
 
