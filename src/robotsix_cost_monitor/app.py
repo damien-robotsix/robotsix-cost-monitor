@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from robotsix_http.fastapi import (
     DomainError,
     HealthCheck,
+    create_correlation_id_middleware,
     create_health_router,
     domain_error_handler,
     register_exception_handlers,
@@ -304,9 +305,11 @@ def create_app(config: Config | None = None) -> FastAPI:
         app, endpoint="/metrics", include_in_schema=False
     )
 
-    from asgi_correlation_id import CorrelationIdMiddleware
-
-    app.add_middleware(CorrelationIdMiddleware)
+    create_correlation_id_middleware(
+        app,
+        header_name=("X-Correlation-ID", "X-Request-ID"),
+        context_field=("correlation_id", "request_id"),
+    )
 
     from secure import CacheControl, ContentSecurityPolicy, Secure
     from secure.middleware import SecureASGIMiddleware
